@@ -1,0 +1,19 @@
+{
+  "name": "bot-ema-4h",
+  "version": "3.0.0",
+  "description": "Bot EMA 4H — cruce EMA5/EMA10 en 4H + BingX + SL dinámico (ATR+swing)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js"
+  },
+  "dependencies": {
+    "axios": "^1.14.0",
+    "express": "^4.18.2",
+    "node-fetch": "^2.7.0",
+    "ws": "^8.16.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  }
+}

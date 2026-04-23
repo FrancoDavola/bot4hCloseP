@@ -1,0 +1,21 @@
+{
+  "bingx": {
+    "apiKey": "k6LEfYhY9sURYte2jykCaYngF5Uff4MDRDYNgXAdqQ6khjMO08kqvpkFsT9o6EmigM0WN0IbJnYyWAlVdA",
+    "secretKey": "nS03LmAHgKli91jAOEKIY9tcvcm5vGbOKlbH08ybdgVhbWaWOS44TQ7uJXfe4IfInSHvMnAHOoaRntm9SpOA",
+    "enabled": true,
+    "demo": true
+  },
+  "trading": {
+    "leverage": 3,
+    "usdtPerTrade": 100,
+    "autoTrade": true,
+    "pairs": [
+      "BTCUSDT",
+      "ETHUSDT",
+      "SOLUSDT",
+      "BNBUSDT",
+      "ADAUSDT",
+      "XRPUSDT"
+    ]
+  }
+}

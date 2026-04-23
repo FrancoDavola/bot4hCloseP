@@ -1,0 +1,29 @@
+[
+  {
+    "ts": 1774798239280,
+    "date": "2026-03-29",
+    "time": "12:30:39",
+    "symbol": "ETHUSDT",
+    "signal": "SHORT",
+    "price": 1989.6,
+    "stopLoss": 1997.4183373109393,
+    "takeProfit": 1966.184988067182,
+    "rr": "1:2",
+    "confidence": 98,
+    "atr": 7.808337310939301,
+    "reasons": [
+      "✓ Volatilidad normal (0.309%)",
+      "4H: EMA9 < EMA21 — tendencia macro bajista ✓",
+      "1H: EMA alineada con 4H ✓",
+      "30M: MACD confirma dirección SHORT ✓",
+      "15M: MACD alineado (+1)",
+      "15M: RSI 40.2 — zona favorable ✓",
+      "15M: Precio en BB medio ✓",
+      "15M: Precio < EMA21 ✓",
+      "15M: Momentum SHORT confirmado ✓"
+    ],
+    "result": "ABIERTA",
+    "closePrice": null,
+    "pnlPct": null
+  }
+]

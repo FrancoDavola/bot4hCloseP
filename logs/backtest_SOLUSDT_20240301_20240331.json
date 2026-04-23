@@ -1,0 +1,24 @@
+{
+  "symbol": "SOLUSDT",
+  "period": {
+    "start": "2024-03-01",
+    "end": "2024-03-31"
+  },
+  "totalVelas": 2885,
+  "stats": {
+    "totalTrades": 0,
+    "winTrades": 0,
+    "lossTrades": 0,
+    "winRate": "0.00",
+    "totalGain": "0.000",
+    "totalLoss": "0.000",
+    "avgWin": "0.000",
+    "avgLoss": "0.000",
+    "maxWin": "0.000",
+    "maxLoss": "0.000",
+    "profitFactor": "0.00",
+    "netPnL": "0.000"
+  },
+  "trades": [],
+  "dailyResults": {}
+}

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCALP.PRO v2 — MTF Terminal</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="scanline"></div>
+<div id="toast" class="toast"></div>
+
+<!-- ALERT MODAL -->
+<div id="alertModal" class="alert-modal" style="display:none">
+  <div class="alert-modal-inner" id="alertModalInner">
+    <div class="alert-modal-signal" id="alertModalSignal">▲ LONG</div>
+    <div class="alert-modal-pair" id="alertModalPair">BTC/USDT</div>
+    <div class="alert-modal-grid">
+      <div class="amg-item entry"><div class="amg-l">ENTRADA</div><div class="amg-v" id="alertEntry">—</div></div>
+      <div class="amg-item sl"><div class="amg-l">STOP LOSS</div><div class="amg-v" id="alertSL">—</div></div>
+      <div class="amg-item tp"><div class="amg-l">TAKE PROFIT</div><div class="amg-v" id="alertTP">—</div></div>
+      <div class="amg-item rr"><div class="amg-l">RATIO R:R</div><div class="amg-v">1 : 2</div></div>
+    </div>
+    <div class="amg-conf" id="alertConf">Confianza: —</div>
+    <button class="alert-modal-close" onclick="document.getElementById('alertModal').style.display='none'">ENTENDIDO</button>
+  </div>
+</div>
+
+
+<!-- HEADER -->
+<header>
+  <div class="logo">SCALP<span>.</span>PRO <span class="logo-v">v2</span></div>
+  <div class="header-mid">
+    <select id="pairSelect" class="pair-select">
+      <option value="BTCUSDT">BTC/USDT</option>
+      <option value="ETHUSDT">ETH/USDT</option>
+      <option value="SOLUSDT">SOL/USDT</option>
+      <option value="BNBUSDT">BNB/USDT</option>
+      <option value="XRPUSDT">XRP/USDT</option>
+      <option value="DOGEUSDT">DOGE/USDT</option>
+      <option value="ADAUSDT">ADA/USDT</option>
+      <option value="AVAXUSDT">AVAX/USDT</option>
+    </select>
+    <div class="tf-pills">
+      <span class="tf-pill active" data-tf="5m">5M</span>
+      <span class="tf-pill" data-tf="15m">15M</span>
+      <span class="tf-pill" data-tf="1h">1H</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="ws-indicator" id="wsIndicator">
+      <span class="ws-dot"></span><span class="ws-lbl">CONECTANDO</span>
+    </div>
+    <button class="btn" id="refreshBtn" onclick="loadAnalysis()">↻ ANALIZAR</button>
+  </div>
+</header>
+
+<!-- SCANNER BAR -->
+<div class="scanner-bar" id="scannerBar">
+  <div class="scanner-label">SCANNER 24/7</div>
+  <div class="scanner-pairs" id="scannerPairs">
+    <div class="sp-item loading" data-sym="BTCUSDT"><span class="sp-name">BTC</span><span class="sp-sig">...</span><span class="sp-price">—</span></div>
+    <div class="sp-item loading" data-sym="ETHUSDT"><span class="sp-name">ETH</span><span class="sp-sig">...</span><span class="sp-price">—</span></div>
+    <div class="sp-item loading" data-sym="SOLUSDT"><span class="sp-name">SOL</span><span class="sp-sig">...</span><span class="sp-price">—</span></div>
+    <div class="sp-item loading" data-sym="BNBUSDT"><span class="sp-name">BNB</span><span class="sp-sig">...</span><span class="sp-price">—</span></div>
+    <div class="sp-item loading" data-sym="ADAUSDT"><span class="sp-name">ADA</span><span class="sp-sig">...</span><span class="sp-price">—</span></div>
+    <div class="sp-item loading" data-sym="XRPUSDT"><span class="sp-name">XRP</span><span class="sp-sig">...</span><span class="sp-price">—</span></div>
+  </div>
+  <div class="scanner-ts" id="scannerTs">Escaneando...</div>
+</div>
+
+
+<!-- OPEN POSITION BANNER -->
+<div id="posBanner" class="pos-banner" style="display:none">
+  <div class="pos-banner-left">
+    <span class="pos-banner-label">POSICIÓN ABIERTA</span>
+    <span class="pos-banner-sig" id="posBannerSig">—</span>
+    <span class="pos-banner-pair" id="posBannerPair">—</span>
+  </div>
+  <div class="pos-banner-mid">
+    <div class="pos-item"><div class="pos-l">ENTRADA</div><div class="pos-v" id="posEntry">—</div></div>
+    <div class="pos-item sl"><div class="pos-l">STOP LOSS</div><div class="pos-v" id="posSL">—</div></div>
+    <div class="pos-item tp"><div class="pos-l">TAKE PROFIT</div><div class="pos-v" id="posTP">—</div></div>
+    <div class="pos-item"><div class="pos-l">P&L</div><div class="pos-v" id="posPnl">—</div></div>
+  </div>
+  <div class="pos-banner-right">
+    <span class="pos-lock">🔒 Próxima señal bloqueada hasta cierre</span>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- LEFT PANEL -->
+  <aside class="left-panel">
+
+    <!-- Price -->
+    <div class="card card-accent">
+      <div class="clabel">PRECIO EN VIVO</div>
+      <div class="price-hero" id="priceHero">—</div>
+      <div class="price-chg" id="priceChg">—</div>
+      <div class="price-row">
+        <div class="pr-cell"><div class="pr-l">H 24H</div><div class="pr-v" id="ph">—</div></div>
+        <div class="pr-cell"><div class="pr-l">L 24H</div><div class="pr-v" id="pl">—</div></div>
+        <div class="pr-cell"><div class="pr-l">VOL</div><div class="pr-v" id="pv">—</div></div>
+        <div class="pr-cell"><div class="pr-l">ATR 15M</div><div class="pr-v" id="patr">—</div></div>
+      </div>
+    </div>
+
+    <!-- MTF SIGNAL — main card -->
+    <div class="card signal-card" id="signalCard">
+      <div class="clabel">SEÑAL MTF — 1H · 15M · 5M</div>
+
+      <div class="signal-hero" id="signalHero">ANALIZANDO</div>
+      <div class="signal-sub" id="signalSub">Esperando datos...</div>
+
+      <!-- 3-step checklist -->
+      <div class="steps">
+        <div class="step" id="step1">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="step-title">TENDENCIA 1H</div>
+            <div class="step-detail" id="s1detail">—</div>
+          </div>
+          <div class="step-icon" id="s1icon">○</div>
+        </div>
+        <div class="step" id="step2">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="step-title">CONFIRMACIÓN 15M</div>
+            <div class="step-detail" id="s2detail">—</div>
+          </div>
+          <div class="step-icon" id="s2icon">○</div>
+        </div>
+        <div class="step" id="step3">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">ENTRADA 5M</div>
+            <div class="step-detail" id="s3detail">—</div>
+          </div>
+          <div class="step-icon" id="s3icon">○</div>
+        </div>
+      </div>
+
+      <!-- SL / TP -->
+      <div class="sltp" id="sltpBox" style="display:none">
+        <div class="sltp-item sl">
+          <div class="sltp-l">STOP LOSS</div>
+          <div class="sltp-v" id="slVal">—</div>
+        </div>
+        <div class="sltp-item tp">
+          <div class="sltp-l">TAKE PROFIT</div>
+          <div class="sltp-v" id="tpVal">—</div>
+        </div>
+        <div class="sltp-item rr">
+          <div class="sltp-l">R:R</div>
+          <div class="sltp-v">1:2</div>
+        </div>
+      </div>
+
+      <!-- Confidence bar -->
+      <div class="conf-row">
+        <span class="conf-lbl">CONFIANZA</span>
+        <span class="conf-pct" id="confPct">0%</span>
+      </div>
+      <div class="conf-bar"><div class="conf-fill" id="confFill"></div></div>
+
+      <div class="reasons" id="reasons">—</div>
+    </div>
+
+    <!-- TF indicators summary -->
+    <div class="card">
+      <div class="clabel">INDICADORES POR TIMEFRAME</div>
+      <div class="tf-table">
+        <div class="tf-head"><span></span><span>EMA</span><span>RSI</span><span>MACD</span><span>BB</span></div>
+        <div class="tf-row" id="row1h">
+          <span class="tf-name">1H</span>
+          <span class="tf-cell" id="t1h-ema">—</span>
+          <span class="tf-cell" id="t1h-rsi">—</span>
+          <span class="tf-cell" id="t1h-macd">—</span>
+          <span class="tf-cell" id="t1h-bb">—</span>
+        </div>
+        <div class="tf-row" id="row15m">
+          <span class="tf-name">15M</span>
+          <span class="tf-cell" id="t15m-ema">—</span>
+          <span class="tf-cell" id="t15m-rsi">—</span>
+          <span class="tf-cell" id="t15m-macd">—</span>
+          <span class="tf-cell" id="t15m-bb">—</span>
+        </div>
+        <div class="tf-row" id="row5m">
+          <span class="tf-name">5M</span>
+          <span class="tf-cell" id="t5m-ema">—</span>
+          <span class="tf-cell" id="t5m-rsi">—</span>
+          <span class="tf-cell" id="t5m-macd">—</span>
+          <span class="tf-cell" id="t5m-bb">—</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="disclaimer">⚠ Solo educativo. No asesoramiento financiero. Usá siempre stop-loss.</div>
+  </aside>
+
+  <!-- MAIN PANEL -->
+  <main class="main-panel">
+    <div id="errBanner" class="err-banner" style="display:none"></div>
+
+    <!-- Chart area — switches with TF pills -->
+    <div class="card chart-card" id="chartCard">
+      <div class="chart-hdr">
+        <span class="chart-title-txt">PRECIO · EMA · BB — <span id="chartTFLabel">5M</span></span>
+        <div class="chart-legend">
+          <span class="ldot" style="background:#e8e8f8"></span>Precio
+          <span class="ldot" style="background:#00ff9d"></span>EMA9
+          <span class="ldot" style="background:#a78bfa"></span>EMA21
+          <span class="ldot" style="background:rgba(250,204,21,.6)"></span>BB
+        </div>
+      </div>
+      <canvas id="priceChart"></canvas>
+    </div>
+
+    <div class="charts-2col">
+      <div class="card chart-card">
+        <div class="chart-hdr">
+          <span class="chart-title-txt">RSI (14) — <span id="rsiTFLabel">5M</span></span>
+          <span class="cbadge" id="rsiBadge">—</span>
+        </div>
+        <canvas id="rsiChart"></canvas>
+      </div>
+      <div class="card chart-card">
+        <div class="chart-hdr">
+          <span class="chart-title-txt">MACD — <span id="macdTFLabel">5M</span></span>
+          <span class="cbadge" id="macdBadge">—</span>
+        </div>
+        <canvas id="macdChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Pivot points + history -->
+    <div class="charts-2col">
+      <div class="card">
+        <div class="clabel">PIVOT POINTS (15M)</div>
+        <div class="pivot-grid">
+          <div class="piv r2"><div class="piv-l">R2</div><div class="piv-v" id="pR2">—</div></div>
+          <div class="piv r1"><div class="piv-l">R1</div><div class="piv-v" id="pR1">—</div></div>
+          <div class="piv pp"><div class="piv-l">PP</div><div class="piv-v" id="pPP">—</div></div>
+          <div class="piv s1"><div class="piv-l">S1</div><div class="piv-v" id="pS1">—</div></div>
+          <div class="piv s2"><div class="piv-l">S2</div><div class="piv-v" id="pS2">—</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="clabel">HISTORIAL DE SEÑALES</div>
+        <div class="hist-list" id="histList"><div class="hist-empty">Sin historial</div></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="/js/app.js"></script>
+
+<!-- LOG PANEL -->
+
+<!-- BINGX CONFIG PANEL -->
+<div id="bingxPanelWrap" style="padding:0 14px 0">
+  <div id="bingxPanel" class="card bingx-panel">
+    <div class="bingx-header">
+      <div class="bingx-logo">⚡ BINGX DEMO TRADING</div>
+      <div class="bingx-status-wrap">
+        <div class="bingx-status" id="bingxStatusDot"></div>
+        <span class="bingx-status-lbl" id="bingxStatusLbl">INACTIVO</span>
+      </div>
+    </div>
+
+    <div class="bingx-body" id="bingxBody">
+      <!-- Keys form -->
+      <div class="bingx-section" id="bingxKeysSection">
+        <div class="bingx-section-title">API KEYS (BingX Demo)</div>
+        <div class="bingx-field">
+          <label>API KEY</label>
+          <input type="text" id="bxApiKey" placeholder="Pegá tu API Key aquí" autocomplete="off">
+        </div>
+        <div class="bingx-field">
+          <label>SECRET KEY</label>
+          <input type="password" id="bxSecretKey" placeholder="Pegá tu Secret Key aquí" autocomplete="off">
+        </div>
+        <div class="bingx-row">
+          <button class="bx-btn bx-btn-save" onclick="saveBingXKeys()">💾 GUARDAR KEYS</button>
+          <button class="bx-btn bx-btn-test" id="bxTestBtn" onclick="testBingXConnection()">🔌 PROBAR CONEXIÓN</button>
+        </div>
+        <div class="bx-test-result" id="bxTestResult" style="display:none"></div>
+      </div>
+
+      <!-- Trading params -->
+      <div class="bingx-section">
+        <div class="bingx-section-title">PARÁMETROS</div>
+        <div class="bingx-params">
+          <div class="bx-param">
+            <div class="bx-param-l">APALANCAMIENTO</div>
+            <div class="bx-param-v" id="bxLeverage">3x</div>
+          </div>
+          <div class="bx-param">
+            <div class="bx-param-l">USDT POR TRADE</div>
+            <div class="bx-param-v" id="bxUsdt">$100</div>
+          </div>
+          <div class="bx-param">
+            <div class="bx-param-l">MODO</div>
+            <div class="bx-param-v" style="color:var(--green)">AUTOMÁTICO</div>
+          </div>
+          <div class="bx-param">
+            <div class="bx-param-l">CUENTA</div>
+            <div class="bx-param-v" style="color:var(--yellow)">DEMO (VST)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Balance -->
+      <div class="bingx-section" id="bingxBalanceSection" style="display:none">
+        <div class="bingx-section-title">BALANCE DEMO</div>
+        <div class="bingx-balance" id="bingxBalance">
+          <div class="bal-item">
+            <div class="bal-l">DISPONIBLE</div>
+            <div class="bal-v" id="balAvailable">—</div>
+          </div>
+          <div class="bal-item">
+            <div class="bal-l">TOTAL</div>
+            <div class="bal-v" id="balTotal">—</div>
+          </div>
+          <div class="bal-item">
+            <div class="bal-l">P&L NO REALIZADO</div>
+            <div class="bal-v" id="balUnreal">—</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="bx-btn bx-btn-test" onclick="loadBingXBalance()">↻ BALANCE</button>
+          <button class="bx-btn bx-btn-test" onclick="syncBingXPositions()" id="bxSyncBtn">⟳ SINCRONIZAR POSICIONES</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="logPanelWrap" style="padding:0 14px 14px">
+  <button class="btn btn-log" id="logBtn" onclick="toggleLog()">📋 VER LOG DE SEÑALES</button>
+  <div id="logPanel" style="display:none; margin-top:10px">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div class="clabel" style="margin:0">REGISTRO DE SEÑALES LONG/SHORT</div>
+        <a href="/api/log/csv" download="signals.csv" class="btn btn-sm">⬇ CSV</a>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th>Fecha</th><th>Hora</th><th>Par</th><th>Señal</th>
+              <th>Entrada</th><th>Stop Loss</th><th>Take Profit</th><th>Conf.</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody">
+            <tr><td colspan="8" class="log-empty">Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
